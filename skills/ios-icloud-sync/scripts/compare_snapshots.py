@@ -42,10 +42,15 @@ def check_unicode(value):
             check_unicode(item)
 
 
-def read_snapshot(path):
+def read_json(path):
     doc = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique,
                      parse_float=Decimal, parse_constant=invalid_number)
     check_unicode(doc)
+    return doc
+
+
+def read_snapshot(path):
+    doc = read_json(path)
     require(isinstance(doc, dict) and set(doc) == {"outcome", "records", "files", "pending"})
     require(doc["outcome"] in ("read", "restored"))
     require(isinstance(doc["records"], list) and isinstance(doc["files"], dict))

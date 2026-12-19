@@ -72,3 +72,21 @@ class InstallTests(unittest.TestCase):
                 [sys.executable, script, expected, actual], cwd=self.home, capture_output=True,
             )
             self.assertEqual(result.returncode, code, result.stderr)
+
+    def test_transitions_from_both_installed_locations(self):
+        self.install("both").check_returncode()
+        expected = self.home / "expected.json"
+        actual = self.home / "actual.json"
+        trace = {"complete": True, "steps": [
+            {"actor": "A", "event": "paused", "pending": ["p"], "state": {}},
+            {"actor": "A", "event": "resumed", "pending": [], "state": {"accepted": 1}},
+        ]}
+        for path in (expected, actual):
+            path.write_text(json.dumps(trace))
+        for target in (self.codex, self.claude):
+            script = target / "scripts/compare_transitions.py"
+            result = subprocess.run(
+                [sys.executable, script, expected, actual], cwd=self.home, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(result.stdout)["match"])

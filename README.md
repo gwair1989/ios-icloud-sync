@@ -95,8 +95,17 @@ git -C "$HOME/.local/share/ios-icloud-sync" pull --ff-only
 - [Выбор механизма и интеграция](skills/ios-icloud-sync/references/integration.md)
 - [Владельцы данных, конфликты и сохранность правок](skills/ios-icloud-sync/references/data-safety.md)
 - [Работа с устройствами, подписью и облачной схемой](skills/ios-icloud-sync/references/operations.md)
+- [Комбинированные сценарии и прерывания](skills/ios-icloud-sync/references/failure-scenarios.md)
+- [Большие объёмы и обслуживание](skills/ios-icloud-sync/references/scalability.md)
 - [Сценарии проверки и формат тестовых снимков](skills/ios-icloud-sync/references/verification.md)
 
-Для [сверки синтетических снимков](skills/ios-icloud-sync/scripts/compare_snapshots.py) нужен Python 3.9+ без сторонних пакетов. Скрипт сравнивает локальные JSON-файлы и сообщает число расхождений без вывода значений полей.
+## Локальная проверка
 
-Команда `python3 -m unittest discover -s tests -v` проверяет установку и сверку снимков во временных каталогах.
+Для обоих инструментов достаточно Python 3.9+ без сторонних пакетов. Скрипты читают подготовленные синтетические JSON-файлы, не обращаются к iCloud и не выводят значения полей.
+
+- [compare_snapshots.py](skills/ios-icloud-sync/scripts/compare_snapshots.py) сравнивает записи, порядок вложенных списков, хеши файлов и число ожидающих операций в одной точке.
+- [compare_transitions.py](skills/ios-icloud-sync/scripts/compare_transitions.py) сравнивает порядок действий, промежуточные состояния и состав очереди. Например, два пустых снимка могут скрывать создание и удаление копии между чтениями. Для проверки нужны наблюдения за этим интервалом. [Формат и пример](skills/ios-icloud-sync/references/verification.md#transitions).
+
+Из корня клона запустите `python3 -m unittest discover -s tests -v`. Тесты проверят установку и оба инструмента во временных каталогах.
+
+Для проверки качества аудита отдельно доступны [14 задач](tests/cases.md) и [критерии оценки](tests/rubric.md). Передайте агенту вводную и выбранные задачи без ответов. Сравните предложенные опыты с критериями. Этот разбор выполняется отдельно от автоматических тестов.
